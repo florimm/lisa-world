@@ -271,6 +271,7 @@ fireworkRemote.OnClientEvent:Connect(Effects.firework)
 
 ------------------------------------------------------------------ results
 
+-- Sits to the side so the podium stays in view.
 local resultsPanel = Ui.card(gui, "Results", UDim2.fromOffset(460, 330), UDim2.new(1, -14, 0.55, 0), Vector2.new(1, 0.5))
 resultsPanel.Visible = false
 Ui.stroke(resultsPanel, Ui.Gold, 3)
@@ -324,7 +325,6 @@ local function drawPhase()
 	local challenge = Seasons.challenge(state:GetAttribute("Challenge") :: any)
 	local playingPhoto = phase == "Play" and challenge ~= nil and challenge.mode == "Photo"
 
-	-- The results panel sits to the side so the podium stays in view.
 	votePanel.Visible = phase == "Vote"
 	howPanel.Visible = phase == "Ready"
 	scorePanel.Visible = phase == "Play" or phase == "Finish"
