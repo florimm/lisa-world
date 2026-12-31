@@ -338,8 +338,16 @@ builders.Lisa = function(m: Model, cf: CFrame, color: Color3)
 	person(m, cf, SKIN, color, rgb(60, 84, 140))
 	Kit.block(m, v3(2.4, 0.8, 2.3), cf * new(0, 7.6, 0), hair)
 	Kit.block(m, v3(2.4, 3.2, 0.8), cf * new(0, 6, 1.1), hair)
-	Kit.block(m, v3(0.9, 0.25, 0.2), cf * new(0, 5.9, -1.02), rgb(214, 90, 90))
-	Kit.ball(m, 0.8, cf * new(0.9, 8.1, -0.8), GOLD)
+	for _, x in { -1, 1 } do
+		-- Long hair down each side, rosy cheeks, and the corners of a smile.
+		Kit.block(m, v3(0.5, 3, 1.6), cf * new(x * 1.2, 6.1, 0.4), hair)
+		Kit.cylinder(m, 0.45, 0.1, cf * new(x * 0.72, 6.2, -1) * angles(math.pi / 2, 0, 0), rgb(255, 160, 160))
+		Kit.block(m, v3(0.35, 0.18, 0.1), cf * new(x * 0.38, 5.98, -1.02) * angles(0, 0, x * 0.7), rgb(190, 60, 70))
+		-- A bow on top.
+		Kit.block(m, v3(0.9, 0.8, 0.4), cf * new(x * 0.6, 8.3, -0.6) * angles(0, 0, x * 0.35), GOLD)
+	end
+	Kit.block(m, v3(0.6, 0.18, 0.1), cf * new(0, 5.86, -1.02), rgb(190, 60, 70))
+	Kit.ball(m, 0.6, cf * new(0, 8.2, -0.7), rgb(255, 236, 150))
 end
 
 builders.Penguin = function(m: Model, cf: CFrame)
@@ -347,7 +355,10 @@ builders.Penguin = function(m: Model, cf: CFrame)
 	Kit.ball(m, 4.4, cf * new(0, 2.6, 0), BLACK)
 	Kit.ball(m, 3.8, cf * new(0, 2.5, -0.75), WHITE)
 	Kit.ball(m, 3, cf * new(0, 5.4, 0), BLACK)
-	eyes(m, cf, 5.9, -1.35, 0.55)
+	for _, x in { -0.55, 0.55 } do
+		Kit.ball(m, 1, cf * new(x, 5.9, -1), WHITE)
+	end
+	eyes(m, cf, 5.9, -1.42, 0.55)
 	Kit.block(m, v3(0.8, 0.4, 1), cf * new(0, 5.4, -1.8), orange)
 	for _, x in { -1, 1 } do
 		Kit.block(m, v3(1.2, 0.4, 1.8), cf * new(x, 0.2, -0.6), orange)
