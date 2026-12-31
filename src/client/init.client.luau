@@ -33,11 +33,16 @@ gui.Parent = player:WaitForChild("PlayerGui")
 -- Everything is laid out for a 720 pixel tall screen and scaled from there.
 local scaler = Instance.new("UIScale")
 scaler.Parent = gui
+-- Set further down, once the results panel exists.
+local layoutResults: ((small: boolean) -> ())? = nil
 local function rescale()
 	local camera = workspace.CurrentCamera
 	if camera then
 		local size = camera.ViewportSize
 		scaler.Scale = math.clamp(math.min(size.Y / 720, size.X / 720), 0.5, 1.6)
+		if layoutResults then
+			layoutResults(size.X < 1300)
+		end
 		-- Keep the chat window clear of the banner and the live scores.
 		local chat = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
 		if chat then
@@ -168,7 +173,7 @@ local carryText = Ui.label(carryPanel, "", 20, Ui.White, full, UDim2.new())
 
 local photoButton = Ui.button(gui, "PhotoButton", UDim2.fromOffset(170, 84), UDim2.new(0.5, 0, 1, -24), bottom, Ui.White)
 photoButton.Visible = false
-Ui.stroke(photoButton, accent, 4)
+local photoEdge = Ui.stroke(photoButton, accent, 4)
 Ui.label(photoButton, "📸 Snap!", 28, Ui.Dark, UDim2.new(1, 0, 0, 54), UDim2.fromOffset(0, 6))
 Ui.label(photoButton, if UserInputService.TouchEnabled then "Tap" else "Press F", 15, Color3.fromRGB(110, 116, 140), UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 56))
 
@@ -292,6 +297,21 @@ for i = 1, ROWS do
 	resultRows[i] = row
 end
 
+-- In a narrow window there is no room beside the podium, so show the top three
+-- along the bottom instead.
+layoutResults = function(small: boolean)
+	resultsPanel.Size = UDim2.fromOffset(460, if small then 246 else 330)
+	resultsPanel.Position = if small then UDim2.new(0.5, 0, 1, -14) else UDim2.new(1, -14, 0.55, 0)
+	resultsPanel.AnchorPoint = if small then bottom else Vector2.new(1, 0.5)
+	for i, row in resultRows do
+		local visible = i <= 3 or not small
+		row.name.Visible = visible
+		row.score.Visible = visible
+		row.points.Visible = visible
+	end
+end
+rescale()
+
 resultsRemote.OnClientEvent:Connect(function(challengeId: string, placed: { any })
 	local challenge = Seasons.challenge(challengeId)
 	if not challenge then
@@ -357,6 +377,7 @@ local function drawSeason()
 		seasonText.Text = `{season.icon} {season.name}`
 		accent = season.theme.accent
 		bannerEdge.Color = accent
+		photoEdge.Color = accent
 		Effects.setWeather(season.theme.weather)
 	end
 end

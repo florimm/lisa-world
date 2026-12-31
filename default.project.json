@@ -45,6 +45,9 @@
         }
       }
     },
+    "TextChatService": {
+      "$properties": { "ChatVersion": "TextChatService" }
+    },
     "Lighting": {
       "$properties": { "GlobalShadows": true, "Brightness": 1.5 }
     }

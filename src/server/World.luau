@@ -153,6 +153,13 @@ local function buildScenery(parent: Instance, look: Seasons.Theme, rng: Random)
 end
 
 local function light(look: Seasons.Theme)
+	-- Studio brightens places from older file formats and adds a retro colour
+	-- filter when it opens them, which bleaches pale colours. Undo both.
+	Lighting.Brightness = 1.4
+	local filter = Lighting:FindFirstChild("ColorGrading")
+	if filter then
+		filter:Destroy()
+	end
 	Lighting.ClockTime = look.clock
 	Lighting.Ambient = look.ambient
 	Lighting.OutdoorAmbient = look.ambient

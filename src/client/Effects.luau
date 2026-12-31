@@ -187,8 +187,8 @@ function Effects.firework(position: Vector3, color: Color3)
 		burst:Emit(120)
 		local glow = Instance.new("PointLight")
 		glow.Color = color
-		glow.Range = 60
-		glow.Brightness = 4
+		glow.Range = 40
+		glow.Brightness = 1.5
 		glow.Parent = shell
 		TweenService:Create(glow, TweenInfo.new(1.2), { Brightness = 0 }):Play()
 	end)
