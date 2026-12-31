@@ -3,6 +3,8 @@
 return {
 	VoteSeconds = 20,
 	ReadySeconds = 6,
+	-- A pause to enjoy what you made before the podium.
+	FinishSeconds = 4,
 	ResultsSeconds = 12,
 
 	-- Points for 1st, 2nd and 3rd, then for everyone else who scored.

@@ -2,6 +2,7 @@
 -- Draws the game: the banner and timer, voting, live scores, the photo button and results.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -37,6 +38,13 @@ local function rescale()
 	if camera then
 		local size = camera.ViewportSize
 		scaler.Scale = math.clamp(math.min(size.Y / 720, size.X / 720), 0.5, 1.6)
+		-- Keep the chat window clear of the banner and the live scores.
+		local chat = TextChatService:FindFirstChildOfClass("ChatWindowConfiguration")
+		if chat then
+			local small = size.X < 1300
+			chat.WidthScale = if small then 0.5 else 0.8
+			chat.HeightScale = if small then 0.5 else 0.7
+		end
 	end
 end
 rescale()
@@ -200,9 +208,8 @@ local function drawPlot()
 	marker.CanQuery = false
 	marker.CanTouch = false
 	marker.Shape = Enum.PartType.Cylinder
-	marker.Material = Enum.Material.Neon
-	marker.Color = Ui.Gold
-	marker.Transparency = 0.6
+	marker.Color = Color3.fromRGB(255, 160, 0)
+	marker.Transparency = 0.45
 	marker.Size = Vector3.new(0.3, Config.DeliverDistance * 2, Config.DeliverDistance * 2)
 	marker.CFrame = CFrame.new(position + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, 0, math.pi / 2)
 	marker.Parent = workspace
@@ -264,7 +271,7 @@ fireworkRemote.OnClientEvent:Connect(Effects.firework)
 
 ------------------------------------------------------------------ results
 
-local resultsPanel = Ui.card(gui, "Results", UDim2.fromOffset(460, 330), UDim2.fromScale(0.5, 0.5), center)
+local resultsPanel = Ui.card(gui, "Results", UDim2.fromOffset(460, 330), UDim2.new(1, -14, 0.55, 0), Vector2.new(1, 0.5))
 resultsPanel.Visible = false
 Ui.stroke(resultsPanel, Ui.Gold, 3)
 local resultsTitle = Ui.label(resultsPanel, "", 28, Ui.Gold, UDim2.new(1, -20, 0, 44), UDim2.fromOffset(10, 10))
@@ -317,9 +324,10 @@ local function drawPhase()
 	local challenge = Seasons.challenge(state:GetAttribute("Challenge") :: any)
 	local playingPhoto = phase == "Play" and challenge ~= nil and challenge.mode == "Photo"
 
+	-- The results panel sits to the side so the podium stays in view.
 	votePanel.Visible = phase == "Vote"
 	howPanel.Visible = phase == "Ready"
-	scorePanel.Visible = phase == "Play"
+	scorePanel.Visible = phase == "Play" or phase == "Finish"
 	photoButton.Visible = playingPhoto
 	if phase ~= "Results" then
 		resultsPanel.Visible = false
@@ -330,6 +338,8 @@ local function drawPhase()
 		drawVotes()
 	elseif phase == "Waiting" or not challenge then
 		titleText.Text = "Welcome!"
+	elseif phase == "Finish" then
+		titleText.Text = "Finished!"
 	elseif phase == "Results" then
 		titleText.Text = "Results"
 	else

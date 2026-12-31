@@ -75,7 +75,8 @@ local function buildPlaza(parent: Instance, season: Seasons.Season)
 	Kit.cylinder(parent, Config.PlazaRadius * 2, 1, CFrame.new(0, 0.5, 0), look.plaza, solid)
 	Kit.cylinder(parent, 26, 1.2, CFrame.new(0, 0.6, 0), look.path, solid)
 
-	Props.build(look.centerpiece, parent, CFrame.new(0, 1.2, 0))
+	-- Clients fade anything tagged Fade that gets between the camera and the player.
+	Props.build(look.centerpiece, parent, CFrame.new(0, 1.2, 0)):AddTag("Fade")
 	Props.build("Podium", parent, World.PodiumCFrame, { color = look.accent })
 
 	local lisa = CFrame.lookAt(Vector3.new(15, 1, 22), Vector3.new(4, 1, 34))
@@ -129,10 +130,11 @@ local function buildScenery(parent: Instance, look: Seasons.Theme, rng: Random)
 		if clear(position.X, position.Z, 6) then
 			local kind = look.trees[rng:NextInteger(1, #look.trees)]
 			local turn = CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
-			Props.build(kind, parent, CFrame.new(position) * turn, {
+			local tree = Props.build(kind, parent, CFrame.new(position) * turn, {
 				color = look.leaf[rng:NextInteger(1, #look.leaf)],
 				rng = rng,
 			})
+			tree:AddTag("Fade")
 			table.insert(obstacles, { x = position.X, z = position.Z, r = 4 })
 		end
 	end
@@ -158,7 +160,7 @@ local function light(look: Seasons.Theme)
 	local haze = if found and found:IsA("Atmosphere") then found else Instance.new("Atmosphere")
 	haze.Name = "SeasonHaze"
 	haze.Color = look.haze
-	haze.Density = 0.28
+	haze.Density = 0.22
 	haze.Offset = 0.1
 	haze.Haze = 1
 	haze.Parent = Lighting

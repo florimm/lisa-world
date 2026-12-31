@@ -2,6 +2,8 @@
 -- Things only this player needs to see: weather, spinning pickups, fireworks, sounds.
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
@@ -89,6 +91,73 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
+------------------------------------------------------------------ see-through trees
+
+type Fading = { parts: { BasePart }, position: Vector3, radius: number, faded: boolean }
+local fading: { [Model]: Fading } = {}
+
+local function addFade(instance: Instance)
+	if instance:IsA("Model") then
+		local parts = {}
+		for _, item in instance:GetDescendants() do
+			if item:IsA("BasePart") then
+				table.insert(parts, item)
+			end
+		end
+		local size = instance:GetExtentsSize()
+		fading[instance] = {
+			parts = parts,
+			position = instance:GetPivot().Position,
+			radius = math.max(size.X, size.Z) / 2 + 1,
+			faded = false,
+		}
+	end
+end
+
+CollectionService:GetInstanceAddedSignal("Fade"):Connect(function(instance)
+	-- The parts of a new tree can arrive just after the tree itself.
+	task.delay(1, function()
+		if instance.Parent then
+			addFade(instance)
+		end
+	end)
+end)
+CollectionService:GetInstanceRemovedSignal("Fade"):Connect(function(instance)
+	fading[instance :: Model] = nil
+end)
+for _, instance in CollectionService:GetTagged("Fade") do
+	addFade(instance)
+end
+
+local function flat(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+task.spawn(function()
+	while true do
+		task.wait(0.1)
+		local camera = workspace.CurrentCamera
+		local character = Players.LocalPlayer.Character
+		if not camera or not character then
+			continue
+		end
+		local from = flat(camera.CFrame.Position)
+		local line = flat(character:GetPivot().Position) - from
+		local length = line:Dot(line)
+		for _, tree in fading do
+			local along = if length > 0.01 then math.clamp((tree.position - from):Dot(line) / length, 0, 1) else 0
+			local gap = (flat(tree.position) - (from + line * along)).Magnitude
+			local blocked = gap < tree.radius
+			if blocked ~= tree.faded then
+				tree.faded = blocked
+				for _, part in tree.parts do
+					part.LocalTransparencyModifier = if blocked then 0.75 else 0
+				end
+			end
+		end
+	end
+end)
+
 ------------------------------------------------------------------ fireworks
 
 function Effects.firework(position: Vector3, color: Color3)
@@ -103,8 +172,10 @@ function Effects.firework(position: Vector3, color: Color3)
 		shell.Transparency = 1
 		local burst = Instance.new("ParticleEmitter")
 		burst.Texture = SPARKLE
-		burst.Color = ColorSequence.new(color, Color3.new(1, 1, 1))
-		burst.LightEmission = 1
+		burst.Color = ColorSequence.new(color)
+		-- Additive light looks great at night and washes out by day.
+		local dark = Lighting.ClockTime > 19 or Lighting.ClockTime < 6
+		burst.LightEmission = if dark then 1 else 0.2
 		burst.Rate = 0
 		burst.Speed = NumberRange.new(22, 34)
 		burst.SpreadAngle = Vector2.new(180, 180)

@@ -46,7 +46,7 @@
       }
     },
     "Lighting": {
-      "$properties": { "GlobalShadows": true, "Brightness": 2 }
+      "$properties": { "GlobalShadows": true, "Brightness": 1.5 }
     }
   }
 }

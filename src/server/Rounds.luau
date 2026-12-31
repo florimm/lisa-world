@@ -84,7 +84,7 @@ end
 
 local function onPhoto(player: Player)
 	local active = mode
-	if active and active.photo and playing[player] then
+	if active and active.photo and playing[player] and state:GetAttribute("Phase") == "Play" then
 		active.photo(player, now())
 	end
 end
@@ -215,6 +215,9 @@ local function play(challenge: Seasons.Challenge): { Rules.Placed }
 			break
 		end
 	end
+
+	phase("Finish", Config.FinishSeconds)
+	task.wait(Config.FinishSeconds)
 
 	local entries: { Rules.Entry } = {}
 	local byId: { [number]: Player } = {}

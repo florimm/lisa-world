@@ -144,7 +144,7 @@ builders.Bench = function(m: Model, cf: CFrame, color: Color3)
 end
 
 builders.Podium = function(m: Model, cf: CFrame, color: Color3)
-	Kit.block(m, v3(6, 4, 6), cf * new(0, 2, 0), GOLD, SOLID)
+	Kit.block(m, v3(6, 4, 6), cf * new(0, 2, 0), rgb(226, 156, 16), SOLID)
 	Kit.block(m, v3(6, 2.8, 6), cf * new(6, 1.4, 0), rgb(200, 208, 220), SOLID)
 	Kit.block(m, v3(6, 1.8, 6), cf * new(-6, 0.9, 0), rgb(205, 130, 72), SOLID)
 	Kit.block(m, v3(18.4, 0.6, 6.4), cf * new(0, 0.3, 0), color, SOLID)
