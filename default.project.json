@@ -1,0 +1,52 @@
+{
+  "name": "Lisa World",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "$properties": { "CharacterWalkSpeed": 20 },
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" }
+      }
+    },
+    "Players": {
+      "$properties": { "CharacterAutoLoads": true, "RespawnTime": 2 }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false },
+      "$attributes": { "ForceSeason": "" },
+      "Ground": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [440, 8, 440],
+          "Position": [0, -4, 0],
+          "Color": [0.93, 0.96, 1],
+          "Material": "Snow",
+          "TopSurface": "Smooth",
+          "Locked": true
+        }
+      },
+      "Spawn": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "CanCollide": false,
+          "Transparency": 1,
+          "Neutral": true,
+          "Duration": 0,
+          "Size": [24, 1, 8],
+          "Position": [0, 1, 33]
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": { "GlobalShadows": true, "Brightness": 2 }
+    }
+  }
+}
